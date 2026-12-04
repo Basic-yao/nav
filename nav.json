@@ -1,47 +1,5 @@
 [
   {
-    "category": "常用网站",
-    "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>",
-    "links": [
-      {
-        "title": "Github",
-        "url": "https://github.com/",
-        "desc": "全球最大的开源仓库",
-        "icon": "https://github.githubassets.com/favicons/favicon.svg"
-      },
-      {
-        "title": "instabox",
-        "url": "https://instabox.sh/",
-        "desc": "完整的Linux虚拟机，人工智能代理的云计算，为长期运行的代理提供完整的Linux虚拟机。",
-        "icon": "https://instabox.sh/assets/d61ddab595ead54a/favicon.svg"
-      },
-      {
-        "title": "cloudflare",
-        "url": "https://www.cloudflare.com/",
-        "desc": "Cloudflare拥有财富500强45%的企业，加入成千上万的开发者行列，他们通过Cloudflare消除了基础设施复杂性并实现了全球部署。",
-        "icon": "https://www.cloudflare.com/favicon.ico"
-      },
-      {
-        "title": "万能视频下载",
-        "url": "https://greenvideo.cc/",
-        "desc": "视频下载,微博视频下载,短视频下载,无水印视频下载,油管视频下载,快手视频下载,全能视频下载,万能视频下载",
-        "icon": "https://greenvideo.cc/favicon.ico"
-      },
-      {
-        "title": "视频下载工具",
-        "url": "https://www.convry.com/",
-        "desc": "致力打造即用即走型在线工具箱",
-        "icon": "https://www.convry.com/favicon.ico"
-      },
-      {
-        "title": "Oracle Cloud",
-        "url": "https://signup.cloud.oracle.com/",
-        "desc": "Oracle Cloud 免费套餐只需注册 Oracle Cloud 账户即可获取，不仅包含丰富的 Always Free 服务，还提供 300 美元的免费试用储值，让您可以在 30 天内免费使用所有适用的 Oracle Cloud Infrastructure 服务。其中，Always Free 服务可随时使用。而免费试用服务仅在 300 美元免费储值用尽或 30 天到期前有效（以先到者为准）。",
-        "icon": "https://signup.cloud.oracle.com/oraclefavicon.ico"
-      }
-    ]
-  },
-  {
     "category": "电视应用",
     "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"15\" rx=\"2\"/><polyline points=\"17 2 12 7 7 2\"/></svg>",
     "links": [
@@ -127,7 +85,7 @@
         "title": "MacWk - 精品mac软件下载",
         "url": "https://www.macwk.com/",
         "desc": "MacWK 官网专注于 Mac 应用软件下载，每日更新大量精品 macOS 软件，提供优质的 Mac 软件资源、热门应用及 Mac 破解版软件下载服务，帮助用户快速发现和获取实用的 Mac 软件。",
-        "icon": "https://www.macwk.com/favicon.ico"
+        "icon": "icons/macwk.ico"
       },
       {
         "title": "奇迹秀",
@@ -201,6 +159,18 @@
     "category": "实用工具",
     "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/></svg>",
     "links": [
+      {
+        "title": "万能视频下载",
+        "url": "https://greenvideo.cc/",
+        "desc": "视频下载,微博视频下载,短视频下载,无水印视频下载,油管视频下载,快手视频下载,全能视频下载,万能视频下载",
+        "icon": "https://greenvideo.cc/favicon.ico"
+      },
+      {
+        "title": "视频下载工具",
+        "url": "https://www.convry.com/",
+        "desc": "致力打造即用即走型在线工具箱",
+        "icon": "https://www.convry.com/favicon.ico"
+      },
       {
         "title": "IP/DNS 检测",
         "url": "https://ipleak.net",
@@ -360,9 +330,33 @@
     ]
   },
   {
-    "category": "学习资源",
-    "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>",
+    "category": "网络资源",
+    "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>",
     "links": [
+      {
+        "title": "Github",
+        "url": "https://github.com/",
+        "desc": "全球最大的开源仓库",
+        "icon": "https://github.githubassets.com/favicons/favicon.svg"
+      },
+      {
+        "title": "cloudflare",
+        "url": "https://www.cloudflare.com/",
+        "desc": "Cloudflare拥有财富500强45%的企业，加入成千上万的开发者行列，他们通过Cloudflare消除了基础设施复杂性并实现了全球部署。",
+        "icon": "https://www.cloudflare.com/favicon.ico"
+      },
+      {
+        "title": "Oracle Cloud",
+        "url": "https://signup.cloud.oracle.com/",
+        "desc": "Oracle Cloud 免费套餐只需注册 Oracle Cloud 账户即可获取，不仅包含丰富的 Always Free 服务，还提供 300 美元的免费试用储值，让您可以在 30 天内免费使用所有适用的 Oracle Cloud Infrastructure 服务。其中，Always Free 服务可随时使用。而免费试用服务仅在 300 美元免费储值用尽或 30 天到期前有效（以先到者为准）。",
+        "icon": "https://signup.cloud.oracle.com/oraclefavicon.ico"
+      },
+      {
+        "title": "instabox",
+        "url": "https://instabox.sh/",
+        "desc": "完整的Linux虚拟机，人工智能代理的云计算，为长期运行的代理提供完整的Linux虚拟机。",
+        "icon": "icons//instabox.svg"
+      },
       {
         "title": "Fmhy.net",
         "url": "https://fmhy.net/",

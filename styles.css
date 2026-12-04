@@ -1174,3 +1174,18 @@ html[data-theme="dark"] .login-dialog { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.
 [data-theme="dark"] .logo .logo-mark {
   color: #1677ff;
 }
+
+/* 「常用网站」标题：只有星星图标 + 文字本身可点重置，整行空白处不响应 */
+.section-title[data-freq-title="1"] { cursor: default; }
+.section-title[data-freq-title="1"] svg,
+.section-title[data-freq-title="1"] .freq-title-txt { cursor: pointer; }
+.section-title[data-freq-title="1"] svg:hover,
+.section-title[data-freq-title="1"] .freq-title-txt:hover { color: var(--primary, #1677ff); }
+
+/* 常用分组卡片：轻微主色描边，与下方真实分组区分 */
+.card[data-freq-card="1"] {
+  border-color: color-mix(in srgb, var(--primary, #1677ff) 26%, var(--border));
+}
+.card[data-freq-card="1"]:hover {
+  border-color: color-mix(in srgb, var(--primary, #1677ff) 45%, var(--border));
+}
