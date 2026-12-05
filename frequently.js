@@ -1,28 +1,16 @@
 /**
- * 常用网站 —— 主页首分组版（无顶部入口、无手动添加）
+ * 常用网站 —— 按点击频次排序的常用站点分组
  *
- * 行为：
- *   1. 点击任意站内卡片 → 计数 +1（只读，不拦截原有跳转）
- *   2. 主页「全部」视图下，自动在内容区最前面插入一个「常用网站」分组
- *   3. 点击该分组标题「常用网站」四个字 → 确认后清空全部统计
- *
- * 对 app.js 零修改：
- *   - 优先包装 window.renderContent（在它拼 html 前把虚拟分组 unshift 进 navData）
- *   - 包装失败则退化为 #content 观察器，渲染完成后自行前置一组
- * 不写 nav.json，不改原始 navData（用完立刻 shift 回去）
+ * 1. 点击任意站内卡片计数 +1（只读，不拦截原有跳转），存 localStorage
+ * 2. 侧栏首位「☆ 常用网站」入口，按次数降序展示全部记录过的站点
+ * 3. 点标题区星星或「常用网站」文字 → 确认后清空统计
  */
 (function () {
   'use strict';
 
   var KEY       = 'nav_click_stats_v1';
-  var MIN_COUNT = 2;      // 点满 2 次算「达标」；未满也显示，角标淡化
   var IDLE_DAYS = 30;     // 超过 30 天没点，自动淘汰
   var MAX       = 24;     // 最多显示几个
-  var DEBUG     = false;   // 置 true 可重新打开 [常用] 调试日志
-  function log() {
-    if (!DEBUG) return;
-    try { console.log.apply(console, ['[常用]'].concat(Array.prototype.slice.call(arguments))); } catch (e) {}
-  }
   function forEach(list, fn) { Array.prototype.forEach.call(list, fn); }
 
   var GROUP_NAME = '常用网站';
@@ -38,8 +26,7 @@
   function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   var stats = load();
 
-  /* ============ 采集点击（只读，不拦截） ============
-     常用页内部渲染出的卡片带 data-freq-card，不重复计数 */
+  /* ============ 采集点击（只读，不拦截跳转） ============ */
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
@@ -47,8 +34,8 @@
     if (!main) return;
     var card = main.closest('.card');
     if (!card) return;
-    if (card.getAttribute('data-freq-card') === '1') return;   // 常用页内，跳过
-    if (card.querySelector('.card-edit-input')) return;         // 编辑态，跳过
+    if (card.getAttribute('data-freq-card') === '1') return;   // 常用页内的卡片不重复计数
+    if (card.querySelector('.card-edit-input')) return;         // 编辑态跳过
     var cat = card.getAttribute('data-cat') || '';
     var tEl = card.querySelector('.card-title');
     var title = tEl ? tEl.textContent.trim() : '';
@@ -60,7 +47,6 @@
     v.t = Date.now();
     stats[k] = v;
     save(stats);
-    log('采集 +1 →', k, '共', v.c, '次');
   }, true);
 
   /* ============ 排序 ============ */
@@ -121,7 +107,6 @@
       return it;
     });
     if (!list.length) return null;
-    log('组装常用分组：', list.length, '条 / 合计', statsCount(), '条记录');
 
     var links = list.map(function (it) {
       return {
@@ -158,7 +143,7 @@
             if (g) { nd.unshift(g); inserted = true; }
           }
         }
-      } catch (e) { log('! 注入异常', e && e.message); }
+      } catch (e) {}
 
       var r;
       try {
@@ -173,7 +158,6 @@
       return r;
     };
     wrapped = true;
-    log('✓ 已接管 renderContent');
     return true;
   }
 
@@ -198,7 +182,6 @@
       try { injectGroup(); decorate(); } catch (e) {}
       setTimeout(function () { busy = false; }, 60);
     }).observe(content, { childList: true });
-    log('✓ #content 观察器已挂载');
   }
 
   function injectGroup() {
@@ -218,12 +201,11 @@
     window.__freqBusy = false;
     decorateHost(host);
     bindTitle(host.querySelector('.section-title'));
-    log('✓ 兜底模式：常用组已前置');
   }
 
   /* ============ 渲染 ============ */
   function sectionHTML(g) {
-    var h = '<div class="section-title" data-freq-title="1" title="点击清空常用网站统计">' +
+    var h = '<div class="section-title" data-freq-title="1">' +
               STAR + '<span class="freq-title-txt">' + GROUP_NAME + '</span>' +
             '</div>' +
             '<div class="grid">';
@@ -252,14 +234,13 @@
     if (!main) return;
     var url = main.getAttribute('data-freq-url');
     if (!url) return;
-    /* 若该卡片自带 onclick（app.js 注入路径），交给它开，自己不再 window.open，避免开两次 */
     if (main.getAttribute('onclick')) { e.stopPropagation(); return; }
     e.preventDefault();
     e.stopImmediatePropagation();
     window.open(url, '_blank');
   }, true);
 
-  /* 给 app.js 渲染出来的常用组补标记（data-freq-card / 角标 / 点击跳转） */
+  /* 给 app.js 渲染出的常用组补标记与跳转 URL */
   function decorate() {
     var titles = document.querySelectorAll('.section-title[data-freq-title="1"]');
     forEach(titles, function (h) {
@@ -298,22 +279,20 @@
        整行 866px 的空白处不再响应（原来绑在 div 上导致点空白也弹窗） */
     forEach(h.querySelectorAll('svg, .freq-title-txt'), function (el) {
       el.setAttribute('data-freq-reset', '1');
+      el.setAttribute('title', '点击清空常用网站统计');
       el.addEventListener('click', function (ev) {
         ev.preventDefault();
         ev.stopPropagation();
-        if (!statsCount()) { log('统计已空，无需重置'); return; }
+        if (!statsCount()) return;
         if (!window.confirm('清空「常用网站」的全部点击统计？\n（当前共 ' + statsCount() + ' 条记录）')) return;
         stats = {};
         save(stats);
-        log('✓ 统计已重置');
         refreshView();
       });
     });
-    log('✓ 重置锚点已绑定：星星 + 标题文字');
   }
 
   function refreshView() {
-    // 触发 app.js 重新渲染当前视图
     if (typeof window.renderContent === 'function' && wrapped) {
       try { window.renderContent(); return; } catch (e) {}
     }
@@ -327,7 +306,6 @@
     if (!l.icon) {
       return '<span class="card-fallback">' + escapeHTML(l.title.charAt(0) || '?') + '</span>';
     }
-    // 用占位符 @@TXT@@ 承载兜底字符，避免内联 onerror 的引号嵌套问题
     var tpl = '<img src="' + escapeAttr(l.icon) + '" alt="" onerror="FREQ_FB(this,&quot;@@TXT@@&quot;)">';
     return tpl.replace(/@@TXT@@/g, escapeHTML(l.title.charAt(0) || '?'));
   }
@@ -347,16 +325,9 @@
   }
   function escapeAttr(s) { return escapeHTML(s); }
 
-  /* ==================================================================
-     ★★ 以下为新增部分：左侧「☆ 常用网站」菜单入口 ★★
-     —— 以上所有原有逻辑（注入分组 / 排序 / 重置 / 工具函数）一行未改 ——
-     新增内容只用到了上面的 stats、GROUP_NAME、STAR、escapeHTML、
-     escapeAttr、iconHTML、forEach、log、refreshView，不覆盖任何旧函数。
-     ================================================================== */
-
   var SIDE_ID = 'freqSideEntry';
 
-  /* 排序（不过 MIN_COUNT 门槛：点过 1 次就进侧栏常用页） */
+  /* 排序：点过 1 次即进入侧栏常用页，按次数降序 */
   function rankForSide() {
     var now = Date.now(), out = [];
     for (var k in stats) {
@@ -400,9 +371,7 @@
       x.open('GET', 'nav.json', true);
       x.onreadystatechange = function () {
         if (x.readyState !== 4) return;
-        /* ★ v38：nav.json 顶层就是数组 [{category,icon,links},...]，没有 .groups 字段。
-           原来取 o.groups 恒为 undefined → 永远判定失败 → 每次都走 1 秒的侧栏遍历兜底。
-           这里同时兼容「裸数组」和「{groups:[]} 包一层」两种形态。 */
+        // 兼容裸数组 [{category,...}] 与 {groups:[...]} 两种形态
         if (x.status === 200 || x.status === 0) {
           try {
             var o = JSON.parse(x.responseText);
@@ -428,10 +397,8 @@
     (function next() {
       if (i >= items.length) {
         var logo = document.getElementById('logo');
-        /* 不再 logo.click() 回总页：采完直接把常用页画出来，停在你点的这个分类 */
         setTimeout(function () {
           scanDOM(idx); fullCache = idx; fullReady = true; collecting = false;
-          log('✓ 侧栏遍历采集完成：' + Object.keys(idx).length + ' 条');
           done();
         }, 120);
         return;
@@ -474,8 +441,7 @@
   function renderFrequentPage() {
     var content = document.getElementById('content');
     if (!content) return;
-    /* 数据已在手 → 同步直接画，不经任何异步，所以不会有「空白一闪」；
-       数据没到 → 先画居中的读取提示，到了再替换 */
+    /* 数据在手则同步直出（无空白闪烁）；否则先画读取提示，取到后再替换 */
     if (fullReady) { drawFrequentPage(fullCache); return; }
     /* 顺手抹掉早期版本写进地址栏的 #常用网站（只抹这一段，别的 hash 不碰） */
     try {
@@ -485,7 +451,7 @@
     } catch (eH) {}
     /* #content 顶部约 212px 是搜索区，居中基准取卡片网格区域，视觉上才落在正中 */
     content.style.position = 'relative';
-    content.innerHTML = '<div class="section-title" data-freq-title="1" title="点击清空常用网站统计">' +
+    content.innerHTML = '<div class="section-title" data-freq-title="1">' +
                         STAR + '<span class="freq-title-txt">' + GROUP_NAME + '</span></div>' +
                         /* 搜索框以下整块区域 flex 双向居中，自适应窗口宽度与搜索框高度 */
                         '<div data-freq-loading="1" style="position:absolute;left:0;right:0;top:200px;bottom:0;' +
@@ -498,11 +464,9 @@
   function drawFrequentPage(idx) {
     var content = document.getElementById('content');
     if (!content) return;
-    /* 期间用户已切到别的分组 → 不写；仍停在常用页 → 重绘 */
-    /* 注意：这里绝不因为「内容区里没有常用页标记」就 return。
-       否则「切走→再点回常用」时，内容区里是上一个分类，重画会被这道闸挡死，
-       而末尾的守卫又因为发现没标记想重画 → 两边互锁，永远回不来常用页。
-       唯一的守门条件改成：侧栏常用入口必须处于 active（用户确实在看常用页）。 */
+    /* 守门条件只有一个：侧栏常用入口处于 active（用户确实在看常用页）。
+       不能改判「内容区里有没有常用页标记」——切走后内容区是别的分类，
+       会让这里拒画、而末尾守卫又等着重画，两边互锁，点回常用就出不来了。 */
     var me0 = document.getElementById(SIDE_ID);
     if (me0 && !me0.classList.contains('active')) return;
     (function () {
@@ -514,7 +478,7 @@
         it.count = r.count;
         html += sideCardHTML(it);
       });
-      var bar = '<div class="section-title" data-freq-title="1" title="点击清空常用网站统计">' +
+      var bar = '<div class="section-title" data-freq-title="1">' +
                   STAR + '<span class="freq-title-txt">' + GROUP_NAME + '</span>' +
                   '<span style="margin-left:auto;font-size:12px;opacity:.55">' +
                     (hit ? '共 ' + hit + ' 个 · 点击标题可重置' : '') + '</span>' +
@@ -530,10 +494,7 @@
       }
       content.innerHTML = bar + '<div class="grid" data-freq-page="1">' + html + '</div>';
       bindTitle(content.querySelector('.section-title[data-freq-title="1"]'));
-      log('常用页渲染：命中 ' + hit + ' / 记录 ' + rows.length);
-      /* ★ 仅修「切到别的分类再点回常用，内容区停在上一分类」：
-         app.js 的 renderContent 是 async，它会晚几毫秒把我们刚画好的常用页盖掉。
-         这里等本轮微任务跑完后复查一次，被盖掉了就重画（带上限，不会死循环）。 */
+      // app.js 的 renderContent 是 async，可能晚几毫秒盖掉常用页 → 本轮结束后复查并重画
       setTimeout(function () {
         var c = document.getElementById('content');
         if (!c) return;
@@ -554,23 +515,17 @@
     div.className = 'nav-item';
     div.id = SIDE_ID;
     div.dataset.cat = GROUP_NAME;
-    /* 结构与 app.js renderSidebar 完全一致：span.nav-icon > svg + span.nav-title，
-       这样图标 20px、stroke-width 2、文字 14px/500 全部继承 styles.css 既有规则 */
+    /* 结构与 app.js renderSidebar 一致，样式继承 styles.css 既有规则 */
     div.innerHTML = '<div class="nav-parent"><span class="nav-icon">' + STAR +
                     '</span><span class="nav-title">' + GROUP_NAME + '</span></div>';
     var inner = div.querySelector('.nav-parent');
-    /* 显式 onclick：不依赖冒泡、不受其它捕获监听影响，点击必定响应 */
+    /* 显式 onclick：不依赖冒泡，点击必定响应 */
     div.onclick = function (e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
       clearSideActive();
       div.classList.add('active');
-      /* ★ 修「切到别的分类再点回常用，内容停在上一分类」：
-         app.js 的 renderContent 是 async，且会把 currentView 留在上一次的分类上，
-         它跑完后会把我们这里画好的常用页盖掉。
-         做法：先同步画常用页 → 立刻把 currentView 扳回常用网站 →
-         再挂一个 setTimeout(0)，等那条 async 路径全部跑完后再扳一次。 */
-      /* 不在这里置 __freqView：它会让下面 setTimeout 和 drawFrequentPage 末尾的
-         守卫互相认为「对方已经负责重画」而双双退出。守卫只认内容区标记即可。 */
+      // 先同步画常用页，再在 setTimeout(0) 里等 app.js 的 async renderContent 跑完后扳回状态、必要时重画
+      // 此处不要置 __freqView，否则与 drawFrequentPage 末尾守卫互判「对方已重画」而双双退出
       renderFrequentPage();
       try { if ('currentView' in window) window.currentView = GROUP_NAME; } catch (e1) {}
       setTimeout(function () {
@@ -584,7 +539,6 @@
       try { window.scrollTo(0, 0); } catch (e2) {}
     };
     nav.insertBefore(div, nav.firstChild);
-    log('✓ 侧栏入口已挂载');
     return true;
   }
 
@@ -620,7 +574,6 @@
       } catch (e) {}
       setTimeout(function () { busy = false; }, 50);
     }).observe(nav, { childList: true, subtree: true });
-    log('✓ 侧栏观察器已挂载');
   }
 
   /* 重置后同时刷新侧栏常用页 */
@@ -632,16 +585,13 @@
   };
 
   /* ============ 启动 ============ */
-  var bootCount = 0;
   function init() {
-    bootCount++;
-    log('boot #' + bootCount);
-    try { wrapRender(); } catch (e) { log('! wrapRender 异常', e && e.message); }
-    try { observeContent(); } catch (e2) { log('! observeContent 异常', e2 && e2.message); }
+    try { wrapRender(); } catch (e) {}
+    try { observeContent(); } catch (e) {}
     try { decorate(); } catch (e3) {}
-    try { injectGroup(); } catch (e4) { log('! injectGroup 异常', e4 && e4.message); }
-    try { mountSideEntry(); } catch (e5) { log('! mountSideEntry 异常', e5 && e5.message); }
-    try { hookSidebar(); } catch (e6) { log('! hookSidebar 异常', e6 && e6.message); }
+    try { injectGroup(); } catch (e) {}
+    try { mountSideEntry(); } catch (e) {}
+    try { hookSidebar(); } catch (e) {}
   }
 
   if (document.readyState === 'loading') {
@@ -651,7 +601,4 @@
   }
   setTimeout(init, 800);
   setTimeout(init, 2500);
-
-  window.__navFrequentStats = function () { return stats; };
-  window.__navResetFrequent = function () { stats = {}; save(stats); };
 })();

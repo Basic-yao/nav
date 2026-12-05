@@ -52,7 +52,6 @@ const EDIT_MODE = /admin\.html$/i.test(window.location.pathname);
 
     if (data) {
       navData = data;
-      console.log('[数据源] nav.json ✓  共 ' + navData.length + ' 组');
       // 以 nav.json 为准刷新草稿，保证下次编辑基于最新版本
       try { localStorage.setItem(STORE_KEY, JSON.stringify(navData)); } catch (e) {}
       return;

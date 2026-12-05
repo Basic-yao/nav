@@ -75,6 +75,11 @@
   document.body.appendChild(overlay);
 
   // ---------- 3. 校验逻辑 ----------
+  // 登录前先记住 body / html 的 overflow，登录成功后原样还原
+  // （原先只用不声明，严格模式下会抛 ReferenceError，导致 checkLogin 中断）
+  var previousBodyOverflow = document.body.style.overflow;
+  var previousHtmlOverflow = document.documentElement.style.overflow;
+
   var pwdEl = document.getElementById('adminPwd');
   var msgEl = document.getElementById('loginMsg');
   var btnEl = document.getElementById('loginBtn');
