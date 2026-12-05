@@ -294,6 +294,36 @@
     ]
   },
   {
+    "category": "网络服务",
+    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">   <!-- 外圆：地球轮廓 -->   <circle cx=\"12\" cy=\"12\" r=\"10\"/>   <!-- 横线：纬线 -->   <path d=\"M2 12h20\"/>   <!-- 竖椭圆：经线 -->   <path d=\"M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z\"/> </svg>",
+    "links": [
+      {
+        "title": "Github",
+        "url": "https://github.com/",
+        "desc": "全球最大的开源仓库",
+        "icon": "https://github.githubassets.com/favicons/favicon.svg"
+      },
+      {
+        "title": "cloudflare",
+        "url": "https://www.cloudflare.com/",
+        "desc": "Cloudflare拥有财富500强45%的企业，加入成千上万的开发者行列，他们通过Cloudflare消除了基础设施复杂性并实现了全球部署。",
+        "icon": "https://www.cloudflare.com/favicon.ico"
+      },
+      {
+        "title": "Oracle Cloud",
+        "url": "https://signup.cloud.oracle.com/",
+        "desc": "Oracle Cloud 免费套餐只需注册 Oracle Cloud 账户即可获取，不仅包含丰富的 Always Free 服务，还提供 300 美元的免费试用储值，让您可以在 30 天内免费使用所有适用的 Oracle Cloud Infrastructure 服务。其中，Always Free 服务可随时使用。而免费试用服务仅在 300 美元免费储值用尽或 30 天到期前有效（以先到者为准）。",
+        "icon": "https://signup.cloud.oracle.com/oraclefavicon.ico"
+      },
+      {
+        "title": "instabox",
+        "url": "https://instabox.sh/",
+        "desc": "完整的Linux虚拟机，人工智能代理的云计算，为长期运行的代理提供完整的Linux虚拟机。",
+        "icon": "icons//instabox.svg"
+      }
+    ]
+  },
+  {
     "category": "网络书籍",
     "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/></svg>",
     "links": [
@@ -330,33 +360,9 @@
     ]
   },
   {
-    "category": "网络资源",
-    "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>",
+    "category": "学习资源",
+    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">   <!-- 中间书脊 -->   <path d=\"M12 7v14\"/>   <!-- 左右展开的书页 -->   <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/> </svg>",
     "links": [
-      {
-        "title": "Github",
-        "url": "https://github.com/",
-        "desc": "全球最大的开源仓库",
-        "icon": "https://github.githubassets.com/favicons/favicon.svg"
-      },
-      {
-        "title": "cloudflare",
-        "url": "https://www.cloudflare.com/",
-        "desc": "Cloudflare拥有财富500强45%的企业，加入成千上万的开发者行列，他们通过Cloudflare消除了基础设施复杂性并实现了全球部署。",
-        "icon": "https://www.cloudflare.com/favicon.ico"
-      },
-      {
-        "title": "Oracle Cloud",
-        "url": "https://signup.cloud.oracle.com/",
-        "desc": "Oracle Cloud 免费套餐只需注册 Oracle Cloud 账户即可获取，不仅包含丰富的 Always Free 服务，还提供 300 美元的免费试用储值，让您可以在 30 天内免费使用所有适用的 Oracle Cloud Infrastructure 服务。其中，Always Free 服务可随时使用。而免费试用服务仅在 300 美元免费储值用尽或 30 天到期前有效（以先到者为准）。",
-        "icon": "https://signup.cloud.oracle.com/oraclefavicon.ico"
-      },
-      {
-        "title": "instabox",
-        "url": "https://instabox.sh/",
-        "desc": "完整的Linux虚拟机，人工智能代理的云计算，为长期运行的代理提供完整的Linux虚拟机。",
-        "icon": "icons//instabox.svg"
-      },
       {
         "title": "Fmhy.net",
         "url": "https://fmhy.net/",
@@ -407,9 +413,9 @@
       },
       {
         "title": "HelloWindows",
-        "url": "https://hellowindows.cn/",
+        "url": "https://hellowindows.net/",
         "desc": "HelloWindows是一个完整极致的Windows纯净系统下载站，不夹带任何私货，系统全部来源于微软官方原版，本站只是收录官方发布的系统以及工具，方便大家下载，请放心使用。永久在线：www.hellowindows.cn",
-        "icon": "https://hellowindows.cn/favicon.ico"
+        "icon": "https://hellowindows.net/wp-content/uploads/attachment/2026_11/c2dcb2a74a3e959d53169da24100bf80.png"
       },
       {
         "title": "MSDN, 我告诉你",
