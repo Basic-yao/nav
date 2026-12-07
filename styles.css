@@ -1189,3 +1189,5 @@ html[data-theme="dark"] .login-dialog { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.
 .card[data-freq-card="1"]:hover {
   border-color: color-mix(in srgb, var(--primary, #1677ff) 45%, var(--border));
 }
+
+.freq-page { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
