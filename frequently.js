@@ -5,12 +5,13 @@
  * 2. 侧栏首位「☆ 常用网站」入口，按次数降序展示全部记录过的站点
  * 3. 点标题区星星或「常用网站」文字 → 确认后清空统计
  *
- * ★ 本版改动（仅一处，纯 JS，styles.css 与 app.js 均不用动）：
- *   常用页是自己重写 #content.innerHTML 的，不继承 app.js 那套「.main 内部滚动」
- *   结构。内容不够一屏时，手指上滑的滚动链会冒泡到 body，触发整页橡皮筋回弹，
- *   于是搜索栏和卡片一起往上移；卡片多到溢出时滚动被自己吃掉，看起来才正常。
- *   修法：渲染完把 bar + grid 整体搬进一个自建的 .freq-scroller 滚动容器
- *   （样式由 JS 注入），把滚动拦在内容区内，两种情况行为一致。
+ * ★ 常用页滚动容器：常用页是自己重写 #content.innerHTML 的，不继承 app.js
+ *   那套「.main 内部滚动」结构。内容不够一屏时滚动链会冒泡到 body，触发整页
+ *   橡皮筋回弹，搜索栏和卡片一起上移。修法是渲染完把 bar + grid 整体搬进
+ *   自建的 .freq-scroller 容器（样式由 JS 注入），把滚动拦在内容区内。
+ *
+ * ★ 侧栏「后台管理」入口：插在 #navList 里「深色模式」正上方，指向 admin.html。
+ *   去掉 a 标签下划线，窄屏只留齿轮。
  */
 (function () {
   'use strict';
@@ -23,7 +24,7 @@
   var GROUP_NAME = '常用网站';
   var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
 
-  /* ============ ★ 常用页滚动容器（本版新增） ============
+  /* ============ ★ 常用页滚动容器 ============
      不碰 styles.css，由 JS 自己注入一段样式；只作用于常用页，
      其它分类继续走 app.js 原有的 .main 滚动，行为完全不变。 */
   var SCROLL_CLS = 'freq-scroller';
@@ -312,8 +313,7 @@
     if (!h || h.getAttribute('data-freq-bound') === '1') return;
     h.setAttribute('data-freq-bound', '1');
 
-    /* ★ 只有 svg 星星 和「常用网站」文字本身可点；
-       整行 866px 的空白处不再响应（原来绑在 div 上导致点空白也弹窗） */
+    /* 只有 svg 星星 和「常用网站」文字本身可点；整行空白处不响应 */
     forEach(h.querySelectorAll('svg, .freq-title-txt'), function (el) {
       el.setAttribute('data-freq-reset', '1');
       el.setAttribute('title', '点击清空常用网站统计');
@@ -363,6 +363,11 @@
   function escapeAttr(s) { return escapeHTML(s); }
 
   var SIDE_ID = 'freqSideEntry';
+  var ADMIN_ID = 'adminSideEntry';
+  var ADMIN_URL = 'https://basic-yao.github.io/nav/admin.html';
+  var ADMIN_GEAR = '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">' +
+    '<path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.81a.48.48 0 0 0 .12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.14.24.41.31.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.18.09.45.02.59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>' +
+    '</svg>';
 
   /* 排序：点过 1 次即进入侧栏常用页，按次数降序 */
   function rankForSide() {
@@ -374,7 +379,7 @@
       if ((now - (v.t || 0)) / 86400000 > IDLE_DAYS) continue;
       out.push({ key: k, count: v.c, time: v.t || 0 });
     }
-    /* 与 rank() 保持同一套规则：次数降序，同次数按最后点击时间降序 */
+    /* 与 rank() 同一套规则：次数降序，同次数按最后点击时间降序 */
     out.sort(function (a, b) {
       return (b.count - a.count) || (b.time - a.time);
     });
@@ -433,10 +438,8 @@
     if (!items.length || document.readyState !== 'complete') { done(); return; }
     collecting = true;
     var idx = {}, i = 0;
-    var seen = document.getElementById('content') ? document.getElementById('content').children.length : 0;
     (function next() {
       if (i >= items.length) {
-        var logo = document.getElementById('logo');
         setTimeout(function () {
           scanDOM(idx); fullCache = idx; fullReady = true; collecting = false;
           done();
@@ -493,7 +496,6 @@
     content.style.position = 'relative';
     content.innerHTML = '<div class="section-title" data-freq-title="1">' +
                         STAR + '<span class="freq-title-txt">' + GROUP_NAME + '</span></div>' +
-                        /* 搜索框以下整块区域 flex 双向居中，自适应窗口宽度与搜索框高度 */
                         '<div data-freq-loading="1" style="position:absolute;left:0;right:0;top:200px;bottom:0;' +
                         'display:flex;align-items:center;justify-content:center;text-align:center;' +
                         'opacity:.55;font-size:14px;line-height:1.9">正在读取站点数据…</div>';
@@ -504,9 +506,7 @@
   function drawFrequentPage(idx) {
     var content = document.getElementById('content');
     if (!content) return;
-    /* 守门条件只有一个：侧栏常用入口处于 active（用户确实在看常用页）。
-       不能改判「内容区里有没有常用页标记」——切走后内容区是别的分类，
-       会让这里拒画、而末尾守卫又等着重画，两边互锁，点回常用就出不来了。 */
+    /* 守门：侧栏常用入口处于 active（用户确实在看常用页）才画 */
     var me0 = document.getElementById(SIDE_ID);
     if (me0 && !me0.classList.contains('active')) return;
     (function () {
@@ -533,15 +533,13 @@
                '</div>';
       }
       content.innerHTML = bar + '<div class="grid" data-freq-page="1">' + html + '</div>';
-      /* ★ 本版新增：把 bar + grid 整体搬进自建滚动容器，
-         把滚动拦在内容区内，避免短列表时冒泡到 body 带着搜索栏一起上移 */
+      /* 把 bar + grid 整体搬进自建滚动容器，避免短列表时冒泡到 body 带着搜索栏一起上移 */
       wrapContentInScroller(content);
       bindTitle(content.querySelector('.section-title[data-freq-title="1"]'));
       // app.js 的 renderContent 是 async，可能晚几毫秒盖掉常用页 → 本轮结束后复查并重画
       setTimeout(function () {
         var c = document.getElementById('content');
         if (!c) return;
-        /* 只看内容区里还有没有常用页标记，不再依赖侧栏高光状态 */
         if (c.querySelector('[data-freq-page="1"]')) return;
         if (!c.children.length) return;
         if (window.__freqView) return;   /* 入口的 setTimeout 已负责重画，避免重复 */
@@ -561,14 +559,11 @@
     /* 结构与 app.js renderSidebar 一致，样式继承 styles.css 既有规则 */
     div.innerHTML = '<div class="nav-parent"><span class="nav-icon">' + STAR +
                     '</span><span class="nav-title">' + GROUP_NAME + '</span></div>';
-    var inner = div.querySelector('.nav-parent');
     /* 显式 onclick：不依赖冒泡，点击必定响应 */
     div.onclick = function (e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
       clearSideActive();
       div.classList.add('active');
-      // 先同步画常用页，再在 setTimeout(0) 里等 app.js 的 async renderContent 跑完后扳回状态、必要时重画
-      // 此处不要置 __freqView，否则与 drawFrequentPage 末尾守卫互判「对方已重画」而双双退出
       renderFrequentPage();
       try { if ('currentView' in window) window.currentView = GROUP_NAME; } catch (e1) {}
       setTimeout(function () {
@@ -590,6 +585,65 @@
       n.classList.remove('active');
     });
   }
+
+  /* ============ ★ 侧栏「后台管理」入口（插在「深色模式」正上方） ============
+     「深色模式」和导航列表同属 #navList，所以直接插进 #navList、排在它前面。
+     结构复用 .nav-item，样式只作用于本 ID：去掉 a 标签下划线，
+     窄屏（手机折叠侧栏）隐藏文字只留齿轮，与其余分类的图标态一致。 */
+  function findThemeBtn() {
+    var byId = document.getElementById('btnTheme');
+    if (byId) return byId;
+    var nav = document.getElementById('navList') || document;
+    var all = nav.querySelectorAll('.nav-item, button, a, div');
+    for (var i = 0; i < all.length; i++) {
+      if ((all[i].textContent || '').trim().indexOf('深色模式') >= 0) return all[i];
+    }
+    return null;
+  }
+
+  var ADMIN_STYLE_ID = 'admin-entry-style';
+  function ensureAdminStyle() {
+    if (document.getElementById(ADMIN_STYLE_ID)) return;
+    var s = document.createElement('style');
+    s.id = ADMIN_STYLE_ID;
+    s.textContent =
+      /* 1. 去掉 a 标签默认下划线，字色与普通导航条目一致 */
+      '#' + ADMIN_ID + '{text-decoration:none;color:inherit;cursor:pointer;}' +
+      '#' + ADMIN_ID + ':hover{text-decoration:none;color:inherit;}' +
+      '#' + ADMIN_ID + ' .nav-title{text-decoration:none;}' +
+      /* 2. 窄屏（手机折叠侧栏）只留齿轮，文字收起并居中 */
+      '@media (max-width:768px){' +
+        '#' + ADMIN_ID + ' .nav-title{display:none!important;}' +
+        '#' + ADMIN_ID + ' .nav-parent{justify-content:center;}' +
+      '}';
+    document.head.appendChild(s);
+  }
+
+  function mountAdminEntry() {
+    if (document.getElementById(ADMIN_ID)) return true;
+    var nav = document.getElementById('navList');
+    if (!nav) return false;
+    ensureAdminStyle();
+
+    var a = document.createElement('a');
+    a.id = ADMIN_ID;
+    a.className = 'nav-item';        // 沿用导航条目样式，PC 端与其它分类一致
+    a.href = ADMIN_URL;
+    a.title = '打开后台管理页（新标签）';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.innerHTML = '<div class="nav-parent"><span class="nav-icon">' + ADMIN_GEAR +
+                  '</span><span class="nav-title">后台管理</span></div>';
+
+    var theme = findThemeBtn();      // 找「深色模式」那个条目
+    if (theme && theme.parentNode === nav) {
+      nav.insertBefore(a, theme);    // ← 插到深色模式正上方
+    } else {
+      nav.appendChild(a);            // 找不到就退到底部
+    }
+    return true;
+  }
+
   /* 地址栏不再写 #常用网站（app.js 从不消费它），并把遗留的抹回 '/' */
   function clearSelfHash() {
     try {
@@ -610,6 +664,7 @@
       busy = true;
       try {
         if (!document.getElementById(SIDE_ID)) mountSideEntry();
+        if (!document.getElementById(ADMIN_ID)) mountAdminEntry();
         var me = document.getElementById(SIDE_ID);
         var act = document.querySelector('#navList .nav-item.active');
         /* 只有别的分组被激活时才摘自己的高光；没有 active 时不动（避免误清） */
@@ -634,6 +689,7 @@
     try { decorate(); } catch (e3) {}
     try { injectGroup(); } catch (e) {}
     try { mountSideEntry(); } catch (e) {}
+    try { mountAdminEntry(); } catch (e) {}
     try { hookSidebar(); } catch (e) {}
   }
 
