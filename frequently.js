@@ -4,6 +4,13 @@
  * 1. 点击任意站内卡片计数 +1（只读，不拦截原有跳转），存 localStorage
  * 2. 侧栏首位「☆ 常用网站」入口，按次数降序展示全部记录过的站点
  * 3. 点标题区星星或「常用网站」文字 → 确认后清空统计
+ *
+ * ★ 本版改动（仅一处，纯 JS，styles.css 与 app.js 均不用动）：
+ *   常用页是自己重写 #content.innerHTML 的，不继承 app.js 那套「.main 内部滚动」
+ *   结构。内容不够一屏时，手指上滑的滚动链会冒泡到 body，触发整页橡皮筋回弹，
+ *   于是搜索栏和卡片一起往上移；卡片多到溢出时滚动被自己吃掉，看起来才正常。
+ *   修法：渲染完把 bar + grid 整体搬进一个自建的 .freq-scroller 滚动容器
+ *   （样式由 JS 注入），把滚动拦在内容区内，两种情况行为一致。
  */
 (function () {
   'use strict';
@@ -15,6 +22,33 @@
 
   var GROUP_NAME = '常用网站';
   var STAR = '<svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+
+  /* ============ ★ 常用页滚动容器（本版新增） ============
+     不碰 styles.css，由 JS 自己注入一段样式；只作用于常用页，
+     其它分类继续走 app.js 原有的 .main 滚动，行为完全不变。 */
+  var SCROLL_CLS = 'freq-scroller';
+  var SCROLL_STYLE_ID = 'freq-scroll-style';
+  function ensureScrollStyle() {
+    if (document.getElementById(SCROLL_STYLE_ID)) return;
+    var s = document.createElement('style');
+    s.id = SCROLL_STYLE_ID;
+    s.textContent =
+      /* height:100% 锁死高度，overflow-y:auto 让内容在自己内部滚，
+         overscroll-behavior-y:contain 阻止滚动链冒泡到 body 触发整页回弹 */
+      '.' + SCROLL_CLS + '{height:100%;overflow-y:auto;overscroll-behavior-y:contain;' +
+      '-webkit-overflow-scrolling:touch;}';
+    document.head.appendChild(s);
+  }
+  /* 把 #content 里当前的子节点整体搬进滚动容器。
+     content.innerHTML = ... 是整段覆盖，旧容器会被一起清掉，所以重画时不会嵌套叠加。 */
+  function wrapContentInScroller(content) {
+    ensureScrollStyle();
+    var box = document.createElement('div');
+    box.className = SCROLL_CLS;
+    while (content.firstChild) box.appendChild(content.firstChild);
+    content.appendChild(box);
+    return box;
+  }
 
   /* ============ 统计读写 ============ */
   function load() {
@@ -57,9 +91,12 @@
       var v = stats[k];
       if (!v || !v.c) continue;
       if ((now - (v.t || 0)) / 86400000 > IDLE_DAYS) continue;
-      out.push({ key: k, count: v.c });
+      out.push({ key: k, count: v.c, time: v.t || 0 });
     }
-    out.sort(function (a, b) { return b.count - a.count; });
+    /* 次数多的在前；次数相同则最后点的那个在前 */
+    out.sort(function (a, b) {
+      return (b.count - a.count) || (b.time - a.time);
+    });
     return out.slice(0, MAX);
   }
 
@@ -335,9 +372,12 @@
       var v = stats[k];
       if (!v || !v.c) continue;
       if ((now - (v.t || 0)) / 86400000 > IDLE_DAYS) continue;
-      out.push({ key: k, count: v.c });
+      out.push({ key: k, count: v.c, time: v.t || 0 });
     }
-    out.sort(function (a, b) { return b.count - a.count; });
+    /* 与 rank() 保持同一套规则：次数降序，同次数按最后点击时间降序 */
+    out.sort(function (a, b) {
+      return (b.count - a.count) || (b.time - a.time);
+    });
     return out;
   }
 
@@ -493,6 +533,9 @@
                '</div>';
       }
       content.innerHTML = bar + '<div class="grid" data-freq-page="1">' + html + '</div>';
+      /* ★ 本版新增：把 bar + grid 整体搬进自建滚动容器，
+         把滚动拦在内容区内，避免短列表时冒泡到 body 带着搜索栏一起上移 */
+      wrapContentInScroller(content);
       bindTitle(content.querySelector('.section-title[data-freq-title="1"]'));
       // app.js 的 renderContent 是 async，可能晚几毫秒盖掉常用页 → 本轮结束后复查并重画
       setTimeout(function () {
