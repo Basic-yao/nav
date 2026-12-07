@@ -34,10 +34,10 @@
         "icon": "https://tonkiang.us/favicon1.ico"
       },
       {
-        "title": "GitHub 文件加速",
-        "url": "https://ghproxy.net/",
-        "desc": "GitHub 文件加速",
-        "icon": "icons/ghproxy.ico"
+        "title": "GitHub加速下载代理",
+        "url": "https://gh-proxy.com/",
+        "desc": "GitHub Proxy，GitHub加速下载代理服务，支持 Releases、Raw、Archive、clone 等资源下载加速，解决 GitHub下载访问慢的问题。",
+        "icon": "https://gh-proxy.com/favicon.ico"
       }
     ]
   },
@@ -127,7 +127,7 @@
         "title": "问真八字在线排盘",
         "url": "https://pcbz.iwzwh.com/",
         "desc": "网页版问真八字在线排盘，免下载使用，更适合专业命理师的选择。为您提供八字命盘准确信息、命例云存储、真太阳时、AI智能提示格局、旺衰、五行能量、八字合婚、玄学学堂、名人八字库、断事笔记等功能。",
-        "icon": "https://pcbz.iwzwh.com/favicon.ico"
+        "icon": "icons/bz.png"
       },
       {
         "title": "卜易居算命网",
